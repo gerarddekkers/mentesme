@@ -1,0 +1,10 @@
+{
+  "name": "Mentes Hulp",
+  "short_name": "Hulp",
+  "description": "Help oma en opa met de computer — meekijken, een berichtje sturen en een assistent die uitlegt.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#1d4ed8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,3 +1,14 @@
+# mentes.me — monorepo
+
+Twee apps in één repo:
+
+| App | Wat | Docs |
+| --- | --- | --- |
+| **Zorgdossier** (`apps/web` + `apps/api`) | digitaal cliëntdossier voor thuiszorg | dit bestand |
+| **Hulp** (`apps/hulp-web` + `apps/hulp-api`) | oma en opa helpen met hun computer: meekijken, berichtjes en een AI-assistent | [`HULP.md`](HULP.md) |
+
+---
+
 # Teamwork — Digitaal Cliëntdossier
 
 Een eenvoudige cloud-app waarmee zorgprofessionals het cliëntdossier en de
@@ -20,9 +31,11 @@ zijn: grote knoppen, auto-opslaan, en printen per onderwerp.
 Monorepo met npm workspaces — React-frontend + losse backend:
 
 ```
-apps/web    Vite + React + TypeScript (SPA)
-apps/api    Node + Express + TypeScript (REST API)
-db/         MySQL-migraties
+apps/web        Vite + React + TypeScript (SPA)
+apps/api        Node + Express + TypeScript (REST API)
+apps/hulp-web   idem, voor de hulp-app (zie HULP.md)
+apps/hulp-api   idem, met websocket + AI-dienst
+db/             MySQL-migraties
 ```
 
 - **Database:** MySQL op AWS (RDS/Aurora), eu-west-1 (Ierland)
@@ -60,6 +73,7 @@ db/         MySQL-migraties
 
    ```bash
    npm run dev        # frontend op :5173, backend op :4000
+   npm run dev:hulp   # de hulp-app: frontend op :5174, backend op :4100
    ```
 
    Zonder ingevulde env toont de app een setup-scherm.

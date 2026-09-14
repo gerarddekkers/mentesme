@@ -2,16 +2,21 @@
   "name": "zorgdossier",
   "version": "0.1.0",
   "private": true,
-  "description": "Digitaal cliëntdossier voor thuiszorg — Teamwork (monorepo)",
+  "description": "mentes.me — monorepo: zorgdossier (thuiszorg) en hulp (familie-helpdesk)",
   "workspaces": [
     "apps/web",
-    "apps/api"
+    "apps/api",
+    "apps/hulp-web",
+    "apps/hulp-api"
   ],
   "scripts": {
     "dev": "npm run dev --workspace apps/api & npm run dev --workspace apps/web",
     "dev:web": "npm run dev --workspace apps/web",
     "dev:api": "npm run dev --workspace apps/api",
-    "build": "npm run build --workspace apps/web && npm run build --workspace apps/api",
-    "typecheck": "npm run typecheck --workspace apps/web && npm run typecheck --workspace apps/api"
+    "dev:hulp": "npm run dev --workspace apps/hulp-api & npm run dev --workspace apps/hulp-web",
+    "dev:hulp-web": "npm run dev --workspace apps/hulp-web",
+    "dev:hulp-api": "npm run dev --workspace apps/hulp-api",
+    "build": "npm run build --workspace apps/web && npm run build --workspace apps/api && npm run build --workspace apps/hulp-web && npm run build --workspace apps/hulp-api",
+    "typecheck": "npm run typecheck --workspace apps/web && npm run typecheck --workspace apps/api && npm run typecheck --workspace apps/hulp-web && npm run typecheck --workspace apps/hulp-api"
   }
 }

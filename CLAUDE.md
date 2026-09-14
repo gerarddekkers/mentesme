@@ -13,14 +13,22 @@ Productie-URL (subdomein): **https://zorgdossier.mentes.me**
 
 ## Architectuur — mentesme-standaard (React SPA + losse backend)
 
-Monorepo met npm workspaces:
+Monorepo met npm workspaces. **Twee producten**, zelfde standaard:
 
 ```
-apps/web    Vite + React + TypeScript (SPA)      → S3 + CloudFront
-apps/api    Node + Express + TypeScript (REST)   → App Runner / ECS Fargate
-db/         MySQL-migraties
-infra/      (optioneel) IaC voor AWS
+apps/web        Vite + React + TypeScript (SPA)      → S3 + CloudFront
+apps/api        Node + Express + TypeScript (REST)   → App Runner / ECS Fargate
+apps/hulp-web   idem — de hulp-app (:5174)
+apps/hulp-api   idem + websocket + AI-dienst (:4100)
+db/             MySQL-migraties (zorgdossier) en db/hulp/ (hulp-app)
+infra/          (optioneel) IaC voor AWS
 ```
+
+De **hulp-app** (`hulp.mentes.me`) is een familie-helpdesk: oma en opa hebben een
+gekoppelde computer zonder inlog, kunnen met één knop hulp vragen, hun scherm
+laten zien (WebRTC, alleen na hun eigen "ja") en vragen stellen aan een assistent
+die de helper instelt. Zie [`HULP.md`](HULP.md). Aparte database (`mentes_hulp`),
+aparte deploy; de metro-auth-seam is dezelfde.
 
 - **Database:** MySQL op AWS (RDS/Aurora), eu-west-1 (Ierland).
 - **Auth:** mentesme-standaard — een token in de `metro-auth`-header (+ `metro-group`),
@@ -62,6 +70,19 @@ npm run typecheck      # beide typechecken
 Zie [`README.md`](README.md) en [`DEPLOY.md`](DEPLOY.md). Env staat in
 `apps/web/.env.example` en `apps/api/.env.example`. Migratie:
 `db/migrations/0001_init.sql`.
+
+## Werken aan de hulp-app
+
+- De kant van oma/opa (`apps/hulp-web/src/pages/thuis/`) is het hele punt van de
+  app: **grote knoppen, hooguit drie keuzes, nooit een kaal foutscherm** en alles
+  schaalt mee met `--t` (tekstgrootte 1–4). Voeg daar geen menu's of instellingen toe.
+- Meekijken start **altijd** met een expliciete "ja" op hun eigen scherm, met een
+  zichtbare stopknop. Nooit stiekem starten.
+- De AI-huisregels staan in `apps/hulp-api/src/lib/ai.ts` (`buildSystem`): geld,
+  wachtwoorden en vreemde e-mails gaan altijd naar de familie, nooit naar een
+  antwoord van het model.
+- Express 4 vangt async-fouten niet; gebruik daarom `asyncRouter()` uit
+  `apps/hulp-api/src/lib/router.ts` voor nieuwe routers.
 
 ## Belangrijk
 

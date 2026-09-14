@@ -1,12 +1,12 @@
-# Bitbucket Pipelines — groene gates voor het zorgdossier (monorepo)
-# main is protected: PR's moeten hier groen zijn (typecheck + build van web én api).
+# Bitbucket Pipelines — groene gates voor de monorepo (zorgdossier + hulp)
+# main is protected: PR's moeten hier groen zijn (typecheck + build van alle apps).
 
 image: node:20
 
 definitions:
   steps:
     - step: &validate
-        name: Typecheck & build (web + api)
+        name: Typecheck & build (alle apps)
         caches:
           - node
         script:
@@ -16,6 +16,8 @@ definitions:
         artifacts:
           - apps/web/dist/**
           - apps/api/dist/**
+          - apps/hulp-web/dist/**
+          - apps/hulp-api/dist/**
 
 pipelines:
   # Elke PR moet groen zijn voordat mergen naar main mag.

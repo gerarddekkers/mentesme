@@ -23,11 +23,39 @@ export interface Deling {
   stream: MediaStream;
 }
 
+/** De browser laat schermdelen niet toe (geen https). Zie `kanDelen`. */
+export class DelenNietMogelijk extends Error {
+  constructor(public reden: "onveilig" | "browser") {
+    super(reden);
+    this.name = "DelenNietMogelijk";
+  }
+}
+
+/**
+ * Kan deze browser het scherm delen?
+ *
+ * Twee dingen kunnen het tegenhouden. De browser staat schermdelen alleen toe
+ * op een beveiligde pagina (https, of localhost op deze computer zelf) — open
+ * je de app tijdens het testen via http op een netwerkadres, dan bestaat
+ * `navigator.mediaDevices` simpelweg niet. En heel oude browsers kennen het
+ * niet. In beide gevallen willen we een begrijpelijke zin op het scherm van
+ * oma en opa, geen foutmelding.
+ */
+export function kanDelen(): true | "onveilig" | "browser" {
+  if (typeof window === "undefined") return "browser";
+  if (!window.isSecureContext) return "onveilig";
+  if (!navigator.mediaDevices?.getDisplayMedia) return "browser";
+  return true;
+}
+
 /**
  * Vraagt het scherm op (de browser toont zélf de keuze én een duidelijke
  * "je deelt je scherm"-balk) en zet de verbinding op.
  */
 export async function startDelen(stuur: Stuur, onGestopt: () => void): Promise<Deling> {
+  const check = kanDelen();
+  if (check !== true) throw new DelenNietMogelijk(check);
+
   const stream = await navigator.mediaDevices.getDisplayMedia({
     // Een lage beeldsnelheid is ruim genoeg om mee te kijken en kost weinig
     // bandbreedte op een langzame thuislijn.

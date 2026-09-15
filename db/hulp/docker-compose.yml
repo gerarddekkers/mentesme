@@ -1,0 +1,37 @@
+# MySQL om de hulp-app op je eigen computer te testen — Windows en macOS.
+# Vereist Docker Desktop.
+#
+#   cd db/hulp
+#   docker compose up -d
+#
+# Het schema (0001_init.sql) wordt de eerste keer automatisch geladen.
+# Zet in apps/hulp-api/.env:
+#
+#   DATABASE_URL=mysql://hulp:hulp@127.0.0.1:3307/mentes_hulp
+#   DB_SSL_DISABLE=true
+#
+# Opnieuw beginnen met een lege database:  docker compose down -v && docker compose up -d
+services:
+  db:
+    image: mysql:8.4
+    container_name: mentes-hulp-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: hulp
+      MYSQL_DATABASE: mentes_hulp
+      MYSQL_USER: hulp
+      MYSQL_PASSWORD: hulp
+    # 3307 zodat een MySQL die je zelf al draait (3306) er niet mee botst.
+    ports:
+      - "3307:3306"
+    volumes:
+      - hulp-data:/var/lib/mysql
+      - ./0001_init.sql:/docker-entrypoint-initdb.d/0001_init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uhulp", "-phulp"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  hulp-data:

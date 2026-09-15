@@ -22,6 +22,10 @@ function maakHerkenner(): Herkenner | null {
 }
 
 export function kanLuisteren(): boolean {
+  // De microfoon mag alleen op een beveiligde pagina (https, of localhost op
+  // deze computer zelf). Tijdens het testen via http op een netwerkadres is de
+  // knop er dus niet, in plaats van een knop die niets doet.
+  if (typeof window !== "undefined" && !window.isSecureContext) return false;
   return maakHerkenner() !== null;
 }
 

@@ -10,13 +10,18 @@
     "apps/hulp-api"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace apps/api & npm run dev --workspace apps/web",
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "dev:web": "npm run dev --workspace apps/web",
     "dev:api": "npm run dev --workspace apps/api",
-    "dev:hulp": "npm run dev --workspace apps/hulp-api & npm run dev --workspace apps/hulp-web",
+    "dev:hulp": "concurrently -n hulp-api,hulp-web -c magenta,cyan \"npm:dev:hulp-api\" \"npm:dev:hulp-web\"",
     "dev:hulp-web": "npm run dev --workspace apps/hulp-web",
     "dev:hulp-api": "npm run dev --workspace apps/hulp-api",
+    "dev:cert": "node scripts/dev-cert.mjs",
     "build": "npm run build --workspace apps/web && npm run build --workspace apps/api && npm run build --workspace apps/hulp-web && npm run build --workspace apps/hulp-api",
     "typecheck": "npm run typecheck --workspace apps/web && npm run typecheck --workspace apps/api && npm run typecheck --workspace apps/hulp-web && npm run typecheck --workspace apps/hulp-api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "selfsigned": "^2.4.1"
   }
 }

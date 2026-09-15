@@ -1,5 +1,24 @@
 /** Configuratie uit Vite-omgevingsvariabelen (VITE_*). */
-const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:4100";
+
+/**
+ * Waar staat de backend?
+ *
+ *  1. `VITE_API_URL` als die is ingevuld (productie: api.hulp.mentes.me).
+ *  2. Anders: dezelfde computer als waar deze pagina vandaan komt, poort 4100.
+ *
+ * Punt 2 is er voor het testen op je eigen netwerk. Open je de app vanaf een
+ * tweede computer op https://192.168.1.20:5174, dan is "localhost" die tweede
+ * computer zélf — daar draait niets. Door het adres van de pagina te volgen
+ * komt hij automatisch bij de juiste server uit, met hetzelfde protocol (een
+ * https-pagina mag geen http-server aanroepen).
+ */
+function standaardApi(): string {
+  if (typeof window === "undefined") return "http://localhost:4100";
+  const { protocol, hostname } = window.location;
+  return `${protocol}//${hostname}:4100`;
+}
+
+const apiUrl = import.meta.env.VITE_API_URL || standaardApi();
 
 function afgeleideWs(url: string): string {
   return url.replace(/^http/, "ws").replace(/\/+$/, "") + "/ws";

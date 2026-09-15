@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { thuis } from "@/lib/api";
 import { getApparaatToken, ontkoppel } from "@/lib/device";
 import { verbind, type Verbinding } from "@/lib/socket";
-import { startDelen, type Deling, type Signaal } from "@/lib/rtc";
+import { startDelen, DelenNietMogelijk, type Deling, type Signaal } from "@/lib/rtc";
 import { IcoonHulp, IcoonScherm, IcoonPraat, IcoonVink, IcoonKruis } from "@/lib/icons";
 
 interface Start {
@@ -68,10 +68,21 @@ export default function Thuis() {
       delingRef.current = d;
       setDeling(d);
       verbinding.current?.stuur({ t: "scherm", aan: true });
-    } catch {
-      // Geweigerd in het venster van de browser: dat is gewoon "nee".
-      setFout("Er wordt niets gedeeld.");
-      setTimeout(() => setFout(""), 4000);
+    } catch (e) {
+      // Kan de browser het helemaal niet, dan is "er wordt niets gedeeld" een
+      // raadsel: dan hoort er te staan wat er aan de hand is. Anders is het
+      // gewoon "nee" in het venster van de browser.
+      if (e instanceof DelenNietMogelijk) {
+        setFout(
+          e.reden === "onveilig"
+            ? "Meekijken kan op dit adres niet. Bel even met je hulp."
+            : "Deze browser kan het scherm niet delen. Probeer Chrome of Edge."
+        );
+        setTimeout(() => setFout(""), 8000);
+      } else {
+        setFout("Er wordt niets gedeeld.");
+        setTimeout(() => setFout(""), 4000);
+      }
     }
   }, []);
 

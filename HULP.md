@@ -82,6 +82,10 @@ weten over deze persoon, en jullie eigen afspraken. Een **dagelijkse limiet**
 
 ## Lokaal draaien
 
+> Wil je het met **twee computers** uitproberen (jij als helper, een andere
+> computer als die van oma en opa), lees dan [`TESTEN.md`](TESTEN.md) — daar
+> staat ook waarom dat over https moet, en wat Windows en macOS daarbij vragen.
+
 ```bash
 npm install
 
